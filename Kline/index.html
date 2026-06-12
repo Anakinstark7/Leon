@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEasy - Votre Boutique en Ligne</title>
+    <link rel="icon" type="image/png" href="mlogo.svg">
+    <style>
+        /* ========== RESET & BASE ========== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f5f5f5; color: #333; line-height: 1.6; }
+        .hadil { width: 100%; }
+        .container { width: 100%; padding: 0; }
+        /* ========== HEADER ========== */
+        header { background-color: #; color: white; min-height: 90px; display: flex; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; width: 100%; padding: 0 20px; }
+        .logo img { height: 80px; width: auto; }
+        nav ul { display: flex; list-style: none; gap: 20px; }
+        nav ul li a { color: #002150; text-decoration: none; font-weight: 500; transition: color 0.3s; cursor: pointer; }
+        nav ul li a:hover { color: #3498db; }
+        /* ========== PRODUCTS GRID ========== */
+        .section-title { text-align: center; font-size: 2rem; margin: 40px 0 30px; color: #2c3e50; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .product-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: transform 0.3s; cursor: pointer; }
+        .product-card:hover { transform: translateY(-5px); }
+        .product-image-container { position: relative; overflow: hidden; }
+        .product-image-slider { display: flex; transition: transform 0.5s ease; }
+        .product-image { width: 100%; height: 250px; object-fit: cover; flex-shrink: 0; }
+        .product-slider-nav { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
+        .product-slider-dot { width: 10px; height: 10px; background-color: rgba(255,255,255,0.5); border-radius: 50%; cursor: pointer; transition: background-color 0.3s; }
+        .product-slider-dot.active { background-color: white; }
+        .product-info { padding: 15px; cursor: auto; }
+        .product-title { font-size: 1.2rem; margin-bottom: 8px; color: #2c3e50; }
+        .product-price { font-size: 1.3rem; font-weight: bold; color: #e74c3c; margin-bottom: 10px; }
+        .product-description { color: #7f8c8d; font-size: 0.9rem; margin-bottom: 15px; }
+        .product-controls { margin-top: 10px; }
+        .quantity-selector { display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+        .quantity-btn { width: 30px; height: 30px; background-color: #3498db; color: white; border: none; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .quantity-btn:hover { background-color: #2980b9; }
+        .quantity-display { margin: 0 15px; font-size: 1.1rem; font-weight: bold; min-width: 30px; text-align: center; }
+        .size-selector select { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.9rem; cursor: pointer; }
+        .size-error { border-color: #e74c3c; background-color: #ffe6e6; }
+        .size-required { color: #e74c3c; font-size: 0.8rem; margin-top: 5px; display: none; }
+        .size-required.show { display: block; }
+        /* ========== PRE-ORDER SUMMARY ========== */
+        .pre-order-summary, .order-summary { background-color: white; border-radius: 10px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin: 30px auto; max-width: 800px; border-left: 4px solid #3498db; }
+        .summary-title { font-size: 1.5rem; margin-bottom: 20px; color: #2c3e50; text-align: center; }
+        .summary-items { margin-bottom: 20px; }
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed #ddd; }
+        .summary-total { display: flex; justify-content: space-between; font-weight: bold; font-size: 1.3rem; margin-top: 15px; padding-top: 15px; border-top: 2px solid #3498db; color: #2c3e50; }
+        .empty-cart { text-align: center; color: #7f8c8d; font-style: italic; padding: 20px; }
+        /* ========== ORDER FORM ========== */
+        .order-form { background-color: white; border-radius: 10px; padding: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto 40px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        textarea { height: 100px; resize: vertical; }
+        .btn { background-color: #3498db; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 1rem; display: inline-block; text-align: center; transition: background 0.3s; }
+        .btn:hover { background-color: #2980b9; }
+        /* ========== CART BUTTON ========== */
+        .cart-container { position: fixed; bottom: 30px; right: 30px; z-index: 1000; }
+        .cart-button { background-color: #e74c3c; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); cursor: pointer; transition: all 0.3s; border: none; position: relative; }
+        .cart-button:hover { background-color: #c0392b; }
+        .cart-count { position: absolute; top: -5px; right: -5px; background-color: #2c3e50; color: white; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+        /* ========== FOOTER ========== */
+        footer { background-color: #2c3e50; color: white; text-align: center; padding: 20px 0; margin-top: 40px; }
+        /* ========== PAGES ========== */
+        .page { display: none; }
+        .page.active { display: block; }
+        /* ========== LIGHTBOX ========== */
+        .lightbox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; justify-content: center; align-items: center; z-index: 2000; cursor: pointer; }
+        .lightbox img { max-width: 90%; max-height: 80%; object-fit: contain; }
+        .lightbox-close { position: absolute; top: 20px; right: 40px; color: white; font-size: 40px; cursor: pointer; }
+        .lightbox-prev, .lightbox-next { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.5); color: white; border: none; font-size: 30px; padding: 10px; cursor: pointer; }
+        .lightbox-prev { left: 20px; }
+        .lightbox-next { right: 20px; }
+        @media (max-width: 768px) {
+            .products-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+            .cart-button { width: 50px; height: 50px; font-size: 20px; }
+            .order-form { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="header-content">
+        <div class="logo"><img src="images/mlogo.svg" alt="ShopEasy"></div>
+        <nav>
+            <ul>
+                <li><a class="nav-link" data-page="home">Accueil</a></li>
+                <li><a class="nav-link" data-page="order">Commander</a></li>
+                <li><a href="Contact/Contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section id="home" class="page active">
+        <img src="hero 5.png" class="hadil" alt="Hero">
+        <div class="pre-order-summary">
+            <h3 class="summary-title">Aperçu de votre commande</h3>
+            <div id="preOrderItems" class="summary-items"><div class="empty-cart">Aucun produit sélectionné</div></div>
+            <div class="summary-total"><span>Total :</span><span id="preTotalPrice">0 DA</span></div>
+        </div>
+        <h2 class="section-title">Tous les Produits</h2>
+        <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <section id="order" class="page">
+        <div class="order-summary">
+            <h3 class="summary-title">Récapitulatif de votre commande</h3>
+            <div id="summaryItems" class="summary-items"><div class="empty-cart">Aucun produit sélectionné</div></div>
+            <div class="summary-item"><span>Frais de livraison :</span><span id="deliveryFee">0 DA</span></div>
+            <div class="summary-total"><span>Total à payer :</span><span id="totalPrice">0 DA</span></div>
+        </div>
+        <form id="orderForm" class="order-form">
+            <div class="form-group"><label>Nom complet</label><input type="text" id="name" required></div>
+            <div class="form-group"><label>Téléphone</label><input type="tel" id="phone" required></div>
+            <div class="form-group"><label>Ville et type de livraison</label><select id="city" required><option value="">Choisissez votre ville</option></select></div>
+            <div class="form-group"><label>Adresse complète</label><textarea id="address" placeholder="Adresse de livraison..."></textarea></div>
+            <div class="form-group"><label>Notes supplémentaires</label><textarea id="notes" placeholder="Instructions spéciales..."></textarea></div>
+            <button type="submit" class="btn" id="submitOrderBtn">Confirmer la commande</button>
+        </form>
+    </section>
+</main>
+
+<div class="cart-container"><button class="cart-button" id="cartButton">🛒<span class="cart-count" id="cartCount">0</span></button></div>
+<footer><div class="container"><p>&copy; 2026 Klineweb, Tous droits réservés.</p></div></footer>
+
+<script>
+    // 7 produits avec 2 fois la même image (ex: image1.jpg, image1.jpg)
+    const products = [
+        { id: 1, title: "produit 1", price: 1100, description: "description 1", sizes: ["S","M","L"], images: ["image1.jpg","image6.jpg"] },
+        { id: 2, title: "produit 2", price: 1200, description: "description 2", sizes: ["M","XL"], images: ["image2.jpg","image6.jpg"] },
+        { id: 3, title: "produit 3", price: 1300, description: "description 3", sizes: ["S","L"], images: ["image3.jpg","image4.jpg"] },
+        { id: 4, title: "produit 4", price: 1400, description: "description 4", sizes: ["M"], images: ["image4.jpg","image3.jpg"] },
+        { id: 5, title: "produit 5", price: 1500, description: "description 5", sizes: ["S","M","L","XL"], images: ["image5.jpg","image2.jpg"] },
+        { id: 6, title: "produit 6", price: 1600, description: "description 6", sizes: ["L","XL"], images: ["image6.jpg","image1.jpg"] },
+        { id: 7, title: "produit 7", price: 1700, description: "description 7", sizes: ["S","M"], images: ["image7.jpg","image6.jpg"] }
+    ];
+
+    // 69 wilayas (identique)
+    const citiesData = [
+        { name: "Adrar", homePrice: 1600, officePrice: 800 }, { name: "Chlef", homePrice: 900, officePrice: 450 },
+        { name: "Laghouat", homePrice: 1200, officePrice: 600 }, { name: "Oum El Bouaghi", homePrice: 900, officePrice: 350 },
+        { name: "Batna", homePrice: 850, officePrice: 400 }, { name: "Bejaia", homePrice: 850, officePrice: 350 },
+        { name: "Biskra", homePrice: 850, officePrice: 350 }, { name: "Béchar", homePrice: 1400, officePrice: 800 },
+        { name: "Blida", homePrice: 800, officePrice: 350 }, { name: "Bouira", homePrice: 850, officePrice: 400 },
+        { name: "Tamanrasset", homePrice: 1600, officePrice: 1000 }, { name: "Tébessa", homePrice: 800, officePrice: 600 },
+        { name: "Tlemcen", homePrice: 900, officePrice: 350 }, { name: "Tiaret", homePrice: 950, officePrice: 400 },
+        { name: "Tizi Ouzou", homePrice: 750, officePrice: 350 }, { name: "Alger", homePrice: 1200, officePrice: 600 },
+        { name: "Djelfa", homePrice: 750, officePrice: 350 }, { name: "Jijel", homePrice: 1200, officePrice: 600 },
+        { name: "Sétif", homePrice: 850, officePrice: 400 }, { name: "Saida", homePrice: 1000, officePrice: 350 },
+        { name: "Skikda", homePrice: 850, officePrice: 400 }, { name: "Sidi Bel Abbès", homePrice: 900, officePrice: 400 },
+        { name: "Annaba", homePrice: 850, officePrice: 350 }, { name: "Guelma", homePrice: 850, officePrice: 400 },
+        { name: "Constantine", homePrice: 850, officePrice: 400 }, { name: "Médéa", homePrice: 850, officePrice: 400 },
+        { name: "Mostaganem", homePrice: 900, officePrice: 400 }, { name: "M'Sila", homePrice: 900, officePrice: 350 },
+        { name: "Mascara", homePrice: 950, officePrice: 400 }, { name: "Ouargla", homePrice: 1200, officePrice: 600 },
+        { name: "Oran", homePrice: 900, officePrice: 350 }, { name: "El Bayadh", homePrice: 1400, officePrice: 600 },
+        { name: "Illizi", homePrice: 1800, officePrice: 1200 }, { name: "Bordj Bou Arréridj", homePrice: 850, officePrice: 400 },
+        { name: "Boumerdès", homePrice: 850, officePrice: 400 }, { name: "El Tarf", homePrice: 850, officePrice: 400 },
+        { name: "Tindouf", homePrice: 1600, officePrice: 1000 }, { name: "Tissemsilt", homePrice: 950, officePrice: 400 },
+        { name: "El Oued", homePrice: 1000, officePrice: 600 }, { name: "Khenchela", homePrice: 800, officePrice: 350 },
+        { name: "Souk Ahras", homePrice: 850, officePrice: 400 }, { name: "Tipaza", homePrice: 850, officePrice: 350 },
+        { name: "Mila", homePrice: 800, officePrice: 350 }, { name: "Ain Defla", homePrice: 900, officePrice: 400 },
+        { name: "Naâma", homePrice: 1400, officePrice: 800 }, { name: "Aïn Témouchent", homePrice: 950, officePrice: 400 },
+        { name: "Ghardaïa", homePrice: 1200, officePrice: 600 }, { name: "Relizane", homePrice: 950, officePrice: 400 },
+        { name: "Aïn Salah", homePrice: 1700, officePrice: 1100 }, { name: "Djanet", homePrice: 1900, officePrice: 1300 },
+        { name: "In Guezzam", homePrice: 2000, officePrice: 1400 }, { name: "Touggourt", homePrice: 1100, officePrice: 700 },
+        { name: "Timimoun", homePrice: 1500, officePrice: 900 }, { name: "Beni Abbès", homePrice: 1600, officePrice: 1000 },
+        { name: "Reggane", homePrice: 1700, officePrice: 1100 }, { name: "Bordj Badji Mokhtar", homePrice: 2100, officePrice: 1500 },
+        { name: "El Meniaa", homePrice: 1700, officePrice: 1100 }, { name: "Ouled Djellal", homePrice: 1300, officePrice: 800 },
+        { name: "Aflou", homePrice: 1200, officePrice: 600 }, { name: "Brikcha (Bir El Ater)", homePrice: 850, officePrice: 400 },
+        { name: "El Kantara", homePrice: 850, officePrice: 400 }, { name: "Bir El Ater", homePrice: 850, officePrice: 400 },
+        { name: "El Aricha", homePrice: 900, officePrice: 350 }, { name: "Ksar Chellala", homePrice: 950, officePrice: 400 },
+        { name: "Aïn Oussara", homePrice: 900, officePrice: 400 }, { name: "Messaâd", homePrice: 900, officePrice: 400 },
+        { name: "Ksar El Boukhari", homePrice: 850, officePrice: 400 }, { name: "Bou Saâda", homePrice: 900, officePrice: 350 },
+        { name: "El Abiodh Sidi Cheikh", homePrice: 1400, officePrice: 600 }
+    ];
+
+    let cart = [];
+    function saveCart() { localStorage.setItem('shopEasyCart', JSON.stringify(cart)); }
+    function loadCart() { const saved = localStorage.getItem('shopEasyCart'); cart = saved ? JSON.parse(saved) : []; updateAllSummaries(); }
+    function updateProductInCart(productId, title, price, quantity, size) {
+        if (quantity <= 0) cart = cart.filter(item => item.id != productId);
+        else { if (!size || size === "") size = "Non spécifié"; cart = cart.filter(item => item.id != productId); cart.push({ id: productId, title, price, quantity, size, total: quantity * price }); }
+        saveCart(); updateAllSummaries();
+    }
+    function updateAllSummaries() { updatePreOrderSummary(); updateCartCount(); if (document.getElementById('summaryItems')) updateOrderSummary(); }
+    function updatePreOrderSummary() {
+        const el = document.getElementById('preOrderItems'), totalEl = document.getElementById('preTotalPrice');
+        if (!el) return;
+        if (cart.length === 0) { el.innerHTML = '<div class="empty-cart">Aucun produit sélectionné</div>'; totalEl.textContent = '0 DA'; return; }
+        let html = '', total = 0;
+        cart.forEach(item => { html += `<div class="summary-item"><span>${item.title} (${item.size}) x${item.quantity}</span><span>${item.total.toLocaleString('fr-DZ')} DA</span></div>`; total += item.total; });
+        el.innerHTML = html; totalEl.textContent = total.toLocaleString('fr-DZ') + ' DA';
+    }
+    function updateCartCount() { const el = document.getElementById('cartCount'); if (el) el.textContent = cart.reduce((sum, item) => sum + item.quantity, 0); }
+    function getDeliveryFee() {
+        const citySelect = document.getElementById('city');
+        if (!citySelect || !citySelect.value) return 0;
+        const [cityName, type] = citySelect.value.split('_');
+        const city = citiesData.find(c => c.name === cityName);
+        if (!city) return 0;
+        return type === 'home' ? city.homePrice : city.officePrice;
+    }
+    function updateOrderSummary() {
+        const summaryItems = document.getElementById('summaryItems'), deliveryFeeEl = document.getElementById('deliveryFee'), totalPriceEl = document.getElementById('totalPrice');
+        if (!summaryItems) return;
+        if (cart.length === 0) { summaryItems.innerHTML = '<div class="empty-cart">Aucun produit sélectionné</div>'; deliveryFeeEl.textContent = '0 DA'; totalPriceEl.textContent = '0 DA'; return; }
+        let html = '', productsTotal = 0;
+        cart.forEach(item => { html += `<div class="summary-item"><span>${item.title} (${item.size}) x${item.quantity}</span><span>${item.total.toLocaleString('fr-DZ')} DA</span></div>`; productsTotal += item.total; });
+        summaryItems.innerHTML = html;
+        const deliveryFee = getDeliveryFee(), total = productsTotal + deliveryFee;
+        deliveryFeeEl.textContent = deliveryFee.toLocaleString('fr-DZ') + ' DA';
+        totalPriceEl.textContent = total.toLocaleString('fr-DZ') + ' DA';
+    }
+
+    // Lightbox (zoom)
+    let currentLightboxImages = [];
+    let currentLightboxIndex = 0;
+    function openLightbox(images, index) {
+        currentLightboxImages = images;
+        currentLightboxIndex = index;
+        let lb = document.getElementById('lightbox');
+        if (!lb) {
+            lb = document.createElement('div');
+            lb.id = 'lightbox';
+            lb.className = 'lightbox';
+            lb.innerHTML = '<span class="lightbox-close">&times;</span><button class="lightbox-prev">❮</button><button class="lightbox-next">❯</button><img id="lightbox-img" src="">';
+            document.body.appendChild(lb);
+            lb.querySelector('.lightbox-close').onclick = () => lb.style.display = 'none';
+            lb.querySelector('.lightbox-prev').onclick = () => { currentLightboxIndex = (currentLightboxIndex - 1 + currentLightboxImages.length) % currentLightboxImages.length; document.getElementById('lightbox-img').src = currentLightboxImages[currentLightboxIndex]; };
+            lb.querySelector('.lightbox-next').onclick = () => { currentLightboxIndex = (currentLightboxIndex + 1) % currentLightboxImages.length; document.getElementById('lightbox-img').src = currentLightboxImages[currentLightboxIndex]; };
+            lb.onclick = (e) => { if (e.target === lb) lb.style.display = 'none'; };
+        }
+        document.getElementById('lightbox-img').src = images[index];
+        lb.style.display = 'flex';
+    }
+
+    function renderProducts() {
+        const grid = document.getElementById('productsGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        products.forEach(prod => {
+            const hasSizes = prod.sizes.length > 0;
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.setAttribute('data-product-id', prod.id);
+            card.innerHTML = `
+                <div class="product-image-container">
+                    <div class="product-image-slider">
+                        ${prod.images.map(img => `<img src="images/${img}" alt="${prod.title}" class="product-image">`).join('')}
+                    </div>
+                    <div class="product-slider-nav">
+                        ${prod.images.map((_, idx) => `<div class="product-slider-dot ${idx === 0 ? 'active' : ''}" data-index="${idx}"></div>`).join('')}
+                    </div>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">${prod.title}</h3>
+                    <p class="product-price">${prod.price.toLocaleString('fr-DZ')} DA</p>
+                    <p class="product-description">${prod.description}</p>
+                    <div class="product-controls">
+                        <div class="quantity-selector">
+                            <button type="button" class="quantity-btn minus">-</button>
+                            <span class="quantity-display">0</span>
+                            <button type="button" class="quantity-btn plus">+</button>
+                        </div>
+                        <div class="size-selector">
+                            <select class="product-size" ${hasSizes ? 'required' : ''}>
+                                <option value="">${hasSizes ? 'Choisir la taille' : 'Taille unique'}</option>
+                                ${hasSizes ? prod.sizes.map(s => `<option value="${s}">${s}</option>`).join('') : '<option value="Taille unique">Taille unique</option>'}
+                            </select>
+                            <div class="size-required">Veuillez choisir une taille</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+            attachProductEvents(card, prod);
+        });
+    }
+
+    function attachProductEvents(card, prod) {
+        const minus = card.querySelector('.minus'), plus = card.querySelector('.plus'), qtySpan = card.querySelector('.quantity-display'), sizeSelect = card.querySelector('.product-size');
+        const id = prod.id, title = prod.title, price = prod.price;
+        function updateCartFromCard() {
+            let qty = parseInt(qtySpan.textContent), size = sizeSelect ? sizeSelect.value : "";
+            updateProductInCart(id, title, price, qty, size);
+            if (sizeSelect && sizeSelect.hasAttribute('required') && qty > 0 && !size) {
+                const sizeReq = card.querySelector('.size-required');
+                if (sizeReq) { sizeSelect.classList.add('size-error'); sizeReq.classList.add('show'); }
+            } else {
+                const sizeReq = card.querySelector('.size-required');
+                if (sizeReq) { sizeSelect.classList.remove('size-error'); sizeReq.classList.remove('show'); }
+            }
+        }
+        minus?.addEventListener('click', () => { let q = parseInt(qtySpan.textContent); if (q > 0) q--; qtySpan.textContent = q; updateCartFromCard(); });
+        plus?.addEventListener('click', () => { let q = parseInt(qtySpan.textContent); q++; qtySpan.textContent = q; updateCartFromCard(); });
+        sizeSelect?.addEventListener('change', updateCartFromCard);
+
+        // Slider automatique 7s + survol
+        const slider = card.querySelector('.product-image-slider');
+        const dots = card.querySelectorAll('.product-slider-dot');
+        let currentIndex = 0, interval;
+        if (slider && dots.length > 1) {
+            function updateSlider() { slider.style.transform = `translateX(-${currentIndex * 100}%)`; dots.forEach((dot, i) => dot.classList.toggle('active', i === currentIndex)); }
+            function startAuto() { if (interval) clearInterval(interval); interval = setInterval(() => { currentIndex = (currentIndex + 1) % dots.length; updateSlider(); }, 7000); }
+            function stopAuto() { if (interval) clearInterval(interval); }
+            dots.forEach((dot, idx) => dot.addEventListener('click', (e) => { e.stopPropagation(); currentIndex = idx; updateSlider(); startAuto(); }));
+            card.addEventListener('mouseenter', stopAuto);
+            card.addEventListener('mouseleave', startAuto);
+            startAuto();
+        }
+
+        // Zoom lightbox
+        const container = card.querySelector('.product-image-container');
+        const images = prod.images.map(img => `images/${img}`);
+        container.addEventListener('click', (e) => { if (!e.target.classList.contains('product-slider-dot')) openLightbox(images, currentIndex); });
+    }
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        if (pageId === 'order') updateOrderSummary();
+        window.scrollTo(0,0);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderProducts(); loadCart();
+        const citySelect = document.getElementById('city');
+        if (citySelect) {
+            citiesData.sort((a,b)=>a.name.localeCompare(b.name));
+            citiesData.forEach(city => { citySelect.innerHTML += `<option value="${city.name}_home">${city.name} - Domicile (${city.homePrice} DA)</option><option value="${city.name}_office">${city.name} - Bureau (${city.officePrice} DA)</option>`; });
+            citySelect.addEventListener('change', updateOrderSummary);
+        }
+        document.querySelectorAll('.nav-link').forEach(link => link.addEventListener('click', (e) => { e.preventDefault(); const page = link.getAttribute('data-page'); if (page) showPage(page); }));
+        document.getElementById('cartButton')?.addEventListener('click', () => showPage('order'));
+        const orderForm = document.getElementById('orderForm');
+        if (orderForm) orderForm.addEventListener('submit', (e) => { e.preventDefault(); if (cart.length === 0) { alert('Veuillez sélectionner au moins un produit.'); return; } alert('Commande simulée !'); cart = []; saveCart(); updateAllSummaries(); showPage('home'); });
+        showPage('home');
+    });
+</script>
+</body>
+</html>

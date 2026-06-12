@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Livraison - ShopEasy (démo statique)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f5f5f5; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h1, h2 { color: #2c3e50; margin-bottom: 20px; }
+        .city-counter { background: #3498db; color: white; padding: 10px 20px; border-radius: 20px; display: inline-block; margin-bottom: 20px; font-size: 1.2rem; }
+        .delivery-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .delivery-table th, .delivery-table td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; font-size: 0.9rem; }
+        .delivery-table th { background-color: #3498db; color: white; font-weight: 500; }
+        .delivery-table tr:hover { background-color: #f5f5f5; }
+        .price-input { width: 80px; padding: 6px; border: 1px solid #ddd; border-radius: 4px; text-align: right; }
+        .btn { background-color: #27ae60; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 1rem; }
+        .btn:hover { background-color: #219a52; }
+        .nav-links { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+        .nav-links a { background-color: #2c3e50; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; }
+        .nav-links a.active { background-color: #3498db; }
+        .city-group { margin-bottom: 30px; }
+        .city-group h3 { color: #2c3e50; margin-bottom: 15px; border-bottom: 2px solid #3498db; display: inline-block; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav-links">
+        <a href="admin.html">Gérer les Produits</a>
+        <a href="admin_delivery.html" class="active">Gérer la Livraison</a>
+        <a href="orders.html">Voir les Commandes</a>
+        <a href="index.html">Voir la Boutique</a>
+    </div>
+    <h1>Administration ShopEasy - Prix de Livraison</h1>
+    <div class="city-counter">Total des Villes: 69 wilayas</div>
+    <h2>Prix de Livraison par Ville (en DA)</h2>
+    <p>Modifiez les valeurs et cliquez sur "Mettre à jour" (simulation, aucune sauvegarde réelle).</p>
+    <form id="deliveryForm">
+        <div id="citiesContainer"></div>
+        <div style="text-align: center; margin-top: 30px;">
+            <button type="button" class="btn" onclick="alert('Simulation : les prix ne sont pas sauvegardés dans cette version statique.')">Mettre à jour tous les prix</button>
+        </div>
+    </form>
+    <div style="margin-top: 40px; text-align: center;">
+        <a href="index.html" class="btn" style="background:#3498db;">Voir la Boutique</a>
+    </div>
+</div>
+<script>
+    const citiesData = [
+        { name: "Adrar", home: 1600, office: 800 }, { name: "Chlef", home: 900, office: 450 },
+        { name: "Laghouat", home: 1200, office: 600 }, { name: "Oum El Bouaghi", home: 900, office: 350 },
+        { name: "Batna", home: 850, office: 400 }, { name: "Bejaia", home: 850, office: 350 },
+        { name: "Biskra", home: 850, office: 350 }, { name: "Béchar", home: 1400, office: 800 },
+        { name: "Blida", home: 800, office: 350 }, { name: "Bouira", home: 850, office: 400 },
+        { name: "Tamanrasset", home: 1600, office: 1000 }, { name: "Tébessa", home: 800, office: 600 },
+        { name: "Tlemcen", home: 900, office: 350 }, { name: "Tiaret", home: 950, office: 400 },
+        { name: "Tizi Ouzou", home: 750, office: 350 }, { name: "Alger", home: 1200, office: 600 },
+        { name: "Djelfa", home: 750, office: 350 }, { name: "Jijel", home: 1200, office: 600 },
+        { name: "Sétif", home: 850, office: 400 }, { name: "Saida", home: 1000, office: 350 },
+        { name: "Skikda", home: 850, office: 400 }, { name: "Sidi Bel Abbès", home: 900, office: 400 },
+        { name: "Annaba", home: 850, office: 350 }, { name: "Guelma", home: 850, office: 400 },
+        { name: "Constantine", home: 850, office: 400 }, { name: "Médéa", home: 850, office: 400 },
+        { name: "Mostaganem", home: 900, office: 400 }, { name: "M'Sila", home: 900, office: 350 },
+        { name: "Mascara", home: 950, office: 400 }, { name: "Ouargla", home: 1200, office: 600 },
+        { name: "Oran", home: 900, office: 350 }, { name: "El Bayadh", home: 1400, office: 600 },
+        { name: "Illizi", home: 1800, office: 1200 }, { name: "Bordj Bou Arréridj", home: 850, office: 400 },
+        { name: "Boumerdès", home: 850, office: 400 }, { name: "El Tarf", home: 850, office: 400 },
+        { name: "Tindouf", home: 1600, office: 1000 }, { name: "Tissemsilt", home: 950, office: 400 },
+        { name: "El Oued", home: 1000, office: 600 }, { name: "Khenchela", home: 800, office: 350 },
+        { name: "Souk Ahras", home: 850, office: 400 }, { name: "Tipaza", home: 850, office: 350 },
+        { name: "Mila", home: 800, office: 350 }, { name: "Ain Defla", home: 900, office: 400 },
+        { name: "Naâma", home: 1400, office: 800 }, { name: "Aïn Témouchent", home: 950, office: 400 },
+        { name: "Ghardaïa", home: 1200, office: 600 }, { name: "Relizane", home: 950, office: 400 },
+        { name: "Aïn Salah", home: 1700, office: 1100 }, { name: "Djanet", home: 1900, office: 1300 },
+        { name: "In Guezzam", home: 2000, office: 1400 }, { name: "Touggourt", home: 1100, office: 700 },
+        { name: "Timimoun", home: 1500, office: 900 }, { name: "Beni Abbès", home: 1600, office: 1000 },
+        { name: "Reggane", home: 1700, office: 1100 }, { name: "Bordj Badji Mokhtar", home: 2100, office: 1500 },
+        { name: "El Meniaa", home: 1700, office: 1100 }, { name: "Ouled Djellal", home: 1300, office: 800 },
+        { name: "Aflou", home: 1200, office: 600 }, { name: "Brikcha (Bir El Ater)", home: 850, office: 400 },
+        { name: "El Kantara", home: 850, office: 400 }, { name: "Bir El Ater", home: 850, office: 400 },
+        { name: "El Aricha", home: 900, office: 350 }, { name: "Ksar Chellala", home: 950, office: 400 },
+        { name: "Aïn Oussara", home: 900, office: 400 }, { name: "Messaâd", home: 900, office: 400 },
+        { name: "Ksar El Boukhari", home: 850, office: 400 }, { name: "Bou Saâda", home: 900, office: 350 },
+        { name: "El Abiodh Sidi Cheikh", home: 1400, office: 600 }
+    ];
+    const container = document.getElementById('citiesContainer');
+    // Group by first letter or simply display in 3 columns
+    const chunkSize = Math.ceil(citiesData.length / 3);
+    const groups = [];
+    for (let i = 0; i < citiesData.length; i += chunkSize) groups.push(citiesData.slice(i, i+chunkSize));
+    groups.forEach((group, idx) => {
+        const div = document.createElement('div');
+        div.className = 'city-group';
+        div.innerHTML = `<h3>Groupe ${idx+1} (${group.length} villes)</h3><table class="delivery-table"><thead><tr><th>Ville</th><th>Domicile (DA)</th><th>Bureau (DA)</th></tr></thead><tbody></tbody></table>`;
+        const tbody = div.querySelector('tbody');
+        group.forEach(city => {
+            const row = tbody.insertRow();
+            row.insertCell(0).innerHTML = `<strong>${city.name}</strong>`;
+            row.insertCell(1).innerHTML = `<input type="number" class="price-input" value="${city.home}" min="0" step="50">`;
+            row.insertCell(2).innerHTML = `<input type="number" class="price-input" value="${city.office}" min="0" step="50">`;
+        });
+        container.appendChild(div);
+    });
+</script>
+</body>
+</html>
